@@ -1,43 +1,57 @@
+# Binary Star System
 
-# Binary Star Model
-## Motivation
-I bought a binary star for my girlfriend and I for our one-year anniversary, and this felt like a fun way to bring it to life by building a visualization we could both enjoy.
+A real-time orbital mechanics simulation of a binary star system, built as a personal project to visualize the star I bought for my girlfriend and I on our one-year anniversary. ✨
 
-## Overview
-This project simulates the orbital mechanics of binary star systems. After purchasing a binary star model, I wanted to understand the physics and mathematics governing how two stars orbit their common center of mass.
+## Demo
+
+![Binary Star System demo](assets/binary-star-demo.gif)
+
+## Stack
+
+- **Python** — core simulation logic and entry point
+- **Taichi** — GPU-accelerated rendering and physics kernels; chosen because it lets you write parallel compute (per-pixel glow, trail rendering, tonemapping) in pure Python syntax while compiling to the GPU — no CUDA boilerplate required
+- **NumPy** — n-body physics integration and coordinate math on the CPU side
+- **Taichi UI** — windowed rendering and live control panel
 
 ## How It Works
 
-In a binary star system, two stars orbit around their common barycenter (center of mass). The gravitational force between them provides the centripetal force needed for circular orbits.
+Two stars orbit their shared barycenter (center of mass). Gravitational attraction provides the centripetal force for stable circular orbits.
 
-### Key Physics
-
-**Gravitational Force:**
+**Gravitational force:**
 ```
-F = G * (M₁ * M₂) / r²
+F = G × (M₁ × M₂) / r²
 ```
 
-**Orbital Motion:**
-Both stars orbit with the same angular velocity (ω) around the barycenter. The distances satisfy:
+**Center of mass condition** — each star's orbital radius scales inversely with its mass:
 ```
-M₁ * r₁ = M₂ * r₂  (center of mass condition)
-r₁ + r₂ = r        (total separation)
-```
-
-**Orbital Period:**
-```
-T = 2π * √(r³ / (G * (M₁ + M₂)))
+M₁ × r₁ = M₂ × r₂
+r₁ + r₂ = r  (total separation)
 ```
 
-## Getting Started
+**Orbital period** (Kepler's third law):
+```
+T = 2π × √(r³ / (G × (M₁ + M₂)))
+```
 
-1. Clone the repository
-2. Install dependencies (if applicable)
-3. Run the simulation to visualize the binary star orbits
-4. Adjust mass and separation parameters to explore different configurations
+The simulation uses a 16-step Verlet integrator per frame for numerical stability, with adjustable gravity multiplier and time scale.
 
 ## Features
 
-- Real-time orbital visualization
-- Adjustable star masses and initial separation
-- Displays orbital period and velocity calculations
+- GPU-parallel star glow with Gaussian cores, halos, and diffraction spikes
+- Color-fading orbital trails (orange-yellow star / blue-white star)
+- Procedural nebula background baked once at startup via fractional Brownian motion
+- ACES filmic tonemapping + gamma correction
+- Live controls: gravity strength, time speed, pause, and restart
+- Real-time readouts: star separation (AU), relative velocity (km/s), kinetic energy (J)
+
+## Getting Started
+```bash
+pip install taichi numpy
+python binary_star.py
+```
+
+Use the in-window control panel to adjust parameters. Close the window to exit.
+
+## Parameters
+
+The default configuration uses a 1.1 M☉ / 0.9 M☉ pair separated by 6 AU — loosely inspired by real binary systems in the Alpha Centauri class. Masses and initial separation can be adjusted at the top of the script.
